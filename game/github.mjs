@@ -48,8 +48,8 @@ export function gitRepository(root, repository, branch) {
     async loadLatest() {
       await git('fetch', '--no-tags', 'origin', `+refs/heads/${branch}:refs/remotes/origin/raid-default`);
       await git('reset', '--hard', 'refs/remotes/origin/raid-default');
-      const state = migrateState(JSON.parse(await readFile(resolve(root, 'game/state.json'), 'utf8')));
       const events = (await readFile(resolve(root, 'game/events.jsonl'), 'utf8')).split('\n').filter(Boolean).map(line => JSON.parse(line));
+      const state = migrateState(JSON.parse(await readFile(resolve(root, 'game/state.json'), 'utf8')), events);
       if (events.length !== state.revision || (events.length && events.at(-1).revision !== state.revision))
         throw new Error('State/event log revision mismatch');
       return { state, events };

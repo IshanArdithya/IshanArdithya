@@ -3,6 +3,7 @@ import { KNIGHT_LAYERS, KNIGHT_JOINTS, KNIGHT_EDGE, KNIGHT_HALO } from './knight
 import { SHIELD_LAYERS, SHIELD_JOINTS, SHIELD_EDGE, SHIELD_HALO } from './shield-knight-source.mjs';
 
 import { armyArt } from './army.mjs';
+import { auraFallen } from './fallen.mjs';
 
 export function auraEffects(pose) {
   if (pose === 'guard') return `<g data-effect="aura-guard">
@@ -49,17 +50,22 @@ export function auraEffects(pose) {
   </g>`;
   return '';
 }
-export function auraArt(pose, { effects = true } = {}) {
+export function auraArt(pose, { effects = true, fallAt = null } = {}) {
   const fallen = pose === 'defeated';
   const part = (name, motion = '') => `<g data-aura-layer="${name}" class="${fallen ? '' : motion}">${AURA_LAYERS[name]}</g>`;
-  return `<g data-character="aura" data-pose="aura-${pose}" shape-rendering="crispEdges">
-${effects && !fallen ? auraEffects(pose) : ''}
-    <g transform="translate(352 94) scale(2)" class="${fallen ? 'aura-fallen-body' : ''}">
-      <g class="${fallen ? '' : 'aura-idle'}">
-        <g data-aura-joints="true">${AURA_SEAMS}</g>
+  const closedEyes = '<path fill="#fdf1da" d="M60 35h2v2h-2zM65 34h3v2h-3z"/><path fill="#302039" d="M60 35h2v1h-2zM65 34h3v1h-3z"/>';
+  const layers = `<g data-aura-joints="true">${AURA_SEAMS}</g>
         ${part('cape', 'aura-cape')}${part('hair', 'aura-hair')}${part('body')}
-        ${part('scales')}${part('panLeft', 'aura-pan-left')}${part('panRight', 'aura-pan-right')}
-        ${fallen ? '' : '<g class="aura-blink"><path fill="#fdf1da" d="M60 35h2v2h-2zM65 34h3v2h-3z"/><path fill="#302039" d="M60 35h2v1h-2zM65 34h3v1h-3z"/></g>'}
+        ${part('scales')}${part('panLeft', 'aura-pan-left')}${part('panRight', 'aura-pan-right')}`;
+  if (fallen) return `<g data-character="aura" data-pose="aura-${pose}" shape-rendering="crispEdges">
+    <g transform="translate(352 94) scale(2)">${auraFallen(`${layers}<g class="aura-blink">${closedEyes}</g><g class="fall-eyes" data-eyes="closed-on-hit">${closedEyes}</g>`, fallAt)}</g>
+  </g>`;
+  return `<g data-character="aura" data-pose="aura-${pose}" shape-rendering="crispEdges">
+${effects ? auraEffects(pose) : ''}
+    <g transform="translate(352 94) scale(2)">
+      <g class="aura-idle">
+        ${layers}
+        <g class="aura-blink">${closedEyes}</g>
       </g>
     </g>
   </g>`;

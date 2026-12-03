@@ -1,7 +1,9 @@
 import { renderHud } from './hud.mjs';
 import { createLettering } from './lettering.mjs';
 import { TURN_TIMING as T, turnPlayback } from './playback.mjs';
-import { RULES, ACTIONS, actionUnavailable, validateState } from './engine.mjs';
+import { RULES, ACTIONS, actionUnavailable, validateState, topContributors } from './engine.mjs';
+import { FALL_STYLE } from './fallen.mjs';
+import { ENDING_STYLE, renderEnding } from './ending.mjs';
 import { background, heroArt, auraArt, frierenEffects, auraEffects, xml } from './art.mjs';
 
 export const START = '<!-- README-RAID:START -->';
@@ -57,7 +59,7 @@ export function renderScene(state, { animate = true } = {}) {
   const auraPose = state.status === 'victory' ? 'defeated' : 'ready';
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-labelledby="title desc" class="${playback ? 'turn-playback' : ''}" style="--turn-duration:${seconds(duration)}">
   <title id="title">Aura the Guillotine: Frieren vs Aura</title>
-  <desc id="desc">${xml(`Encounter ${state.encounter}. Frieren ${state.heroHp}/${RULES.heroHp} HP. Aura ${state.bossHp}/${RULES.bossHp} HP. Mana: Frieren ${state.heroMana}/${RULES.heroMana}, Aura ${state.bossMana}/${RULES.bossMana}. ${cooldownSummary(state)}. Ultimate ${state.ultimatePrepared ? 'prepared; mana already paid' : 'not prepared'}. ${ended ? state.status : 'Battle in progress.'} ${state.charged ? 'Attack focused.' : 'Attack normal.'}`)}</desc>
+  <desc id="desc">${xml(`Encounter ${state.encounter}. Frieren ${state.heroHp}/${RULES.heroHp} HP. Aura ${state.bossHp}/${RULES.bossHp} HP. Mana: Frieren ${state.heroMana}/${RULES.heroMana}, Aura ${state.bossMana}/${RULES.bossMana}. ${cooldownSummary(state)}. Ultimate ${state.ultimatePrepared ? 'prepared; mana already paid' : 'not prepared'}. ${ended ? state.status : 'Battle in progress.'} ${state.charged ? 'Attack focused.' : 'Attack normal.'}${ended ? ` ${contributorSummary(state)}` : ''}`)}</desc>
   <style>
     .hair-left { animation: hair-left 3.8s steps(1,end) infinite; }
     .hair-right { animation: hair-right 4.2s steps(1,end) infinite; }
@@ -117,11 +119,6 @@ export function renderScene(state, { animate = true } = {}) {
     .raid-shield-back-foot { animation: raid-shield-back-foot 650ms steps(3,end) 1 both; }
     .raid-shield-raise { animation: raid-shield-raise 650ms steps(1,end) 1 both; }
     .raid-shield-block { opacity: 0; animation: raid-shield-block 2.4s linear 1 both; }
-    .frieren-fallen-body { opacity: .55; }
-    .aura-fallen-body { opacity: .4; }
-    .turn-playback .frieren-fallen-body { animation: raid-frieren-fall var(--turn-duration) steps(1,end) 1 both; }
-    .turn-playback .aura-fallen-body { animation: raid-aura-fall var(--turn-duration) steps(1,end) 1 both; }
-    .turn-playback .fallen-eyes { animation: raid-show 1ms steps(1,end) var(--turn-duration) 1 both; }
     .raid-window .barrier,.raid-window .aura { animation: none; }
     @keyframes raid-caster { 0%,100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
     @keyframes raid-window { 0% { opacity: 0; } 15%,80% { opacity: 1; } 100% { opacity: 0; } }
@@ -151,7 +148,6 @@ export function renderScene(state, { animate = true } = {}) {
       0%,35%,100% { opacity: 0; }
       45%,86% { opacity: .9; }
     }
-    @keyframes raid-frieren-fall { from { opacity: 1; } to { opacity: .55; } }
     @keyframes raid-shield-advance {
       0%,15% { transform: translateX(0); }
       75%,100% { transform: translateX(-10px); }
@@ -173,31 +169,34 @@ export function renderScene(state, { animate = true } = {}) {
       28%,36% { opacity: .8; }
       45%,85% { opacity: .4; }
     }
-    @keyframes raid-aura-fall { from { opacity: 1; } to { opacity: .4; } }
     @media (prefers-reduced-motion: reduce) { .hair-left,.hair-right,.frieren-idle,.blink,.blink-half,.spell-cast,.barrier,.forest-leaves,.forest-light,.forest-pollen,.aura,.aura-idle,.aura-hair,.aura-cape,.aura-pan-left,.aura-pan-right,.aura-blink,.aura-mana,.aura-command { animation: none !important; } .blink,.blink-half,.aura-blink { opacity: 0; } }
     @media (prefers-reduced-motion: reduce) {
-      .raid-caster,.raid-window,.raid-popup,.raid-before,.raid-after,.raid-settled,.raid-knight-advance,.raid-halberd-glow,.raid-knight-left-leg,.raid-knight-right-leg,.turn-playback .frieren-fallen-body,.turn-playback .aura-fallen-body,.turn-playback .fallen-eyes { animation: none !important; }
+      .raid-caster,.raid-window,.raid-popup,.raid-before,.raid-after,.raid-settled,.raid-knight-advance,.raid-halberd-glow,.raid-knight-left-leg,.raid-knight-right-leg { animation: none !important; }
       .raid-army-arrive,.raid-army-march,.raid-army-front-leg,.raid-army-back-leg,.raid-army-edge,.raid-army-command { animation: none !important; }
       .raid-shield-advance,.raid-shield-front-foot,.raid-shield-back-foot,.raid-shield-raise,.raid-shield-block { animation: none !important; }
       .raid-window,.raid-popup,.raid-before,.raid-shield-block { opacity: 0; }
-      .raid-after,.raid-settled,.fallen-eyes { opacity: 1; }
-    }
+      .raid-after,.raid-settled { opacity: 1; }
+    }${FALL_STYLE}${ENDING_STYLE}
   </style>
   <g shape-rendering="crispEdges">${background()}
     <g transform="translate(35 90) scale(.8)">
-      <g class="${playback && ['attacking','ultimate'].includes(playback.playerPose) ? 'raid-caster' : ''}">${heroArt(pose, { effects: false })}</g>${heroAction}
+      <g class="${playback && ['attacking','ultimate'].includes(playback.playerPose) ? 'raid-caster' : ''}">${heroArt(pose, { effects: false, fallAt: state.status === 'defeat' ? playback?.fallAt ?? null : null })}</g>${heroAction}
       <g class="raid-settled">${frierenEffects(state.status === 'victory' ? 'victorious' : state.status === 'active' && state.ultimatePrepared ? 'preparing' : state.status === 'active' && state.charged ? 'charged' : 'ready')}</g>
     </g>
-    <g transform="translate(0 28)">${auraArt(auraPose, { effects: false })}${enemyAction}</g>
+    <g transform="translate(0 28)">${auraArt(auraPose, { effects: false, fallAt: state.status === 'victory' ? playback?.fallAt ?? null : null })}${enemyAction}</g>
   </g>
   ${renderHud(state, { text, swap, playback })}
 ${popups}
-${ended ? `<g class="raid-settled" data-battle-result="${state.status}"><rect x="210" y="116" width="220" height="40" rx="4" fill="#101723" opacity=".9"/>${text(320,144,state.status === 'victory' ? 'VICTORY' : 'DEFEAT',24,'#ebbb76','text-anchor="middle"',196)}</g>` : ''}
+${renderEnding(state, text, playback?.endingAt ?? null)}
   <rect x=".5" y=".5" width="639" height="359" rx="12" fill="none" stroke="#364458"/>
 </svg>\n`;
   return svg.replace('  <style>', `${lettering.definitions()}\n  <style>`);
 }
 
+export function contributorSummary(state) {
+  const top = topContributors(state, 3);
+  return top.length ? `Top contributors: ${top.map(({ login, turns, damage }, index) => `${index + 1}. @${login}, ${turns} ${turns === 1 ? 'turn' : 'turns'}, ${damage} damage`).join('; ')}.` : 'No turns recorded.';
+}
 export function cooldownSummary(state) {
   return `CD · GUARD: ${state.guardCooldown ? `${state.guardCooldown}T` : 'READY'} · ULT: ${state.ultimateCooldown ? `${state.ultimateCooldown}T` : 'READY'}`;
 }
@@ -216,7 +215,7 @@ export function buttonKind(state, action) {
   return actionUnavailable(state, action) ? `${kind}-disabled` : kind;
 }
 export function buttonIcon(action) {
-  return action === 'restart' ? null : `${action}.png`;
+  return `${action}.png`;
 }
 export const BUTTON_ASSETS = [...ACTIONS, ...ACTIONS.map(a => `${a}-disabled`), 'ultimate-cast', 'ultimate-cast-disabled', 'restart'];
 export function renderButton(action, iconHref = buttonIcon(action)) {
@@ -229,10 +228,6 @@ export function renderButton(action, iconHref = buttonIcon(action)) {
   if (!config) throw new Error('Unknown button');
   const color = disabled ? '#667285' : config[1];
   const lettering = createLettering();
-  if (base === 'restart') {
-    const label = lettering.text(48,27,config[0],14,color,'text-anchor="middle"',82);
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="44" viewBox="0 0 96 44" role="img" aria-label="PLAY AGAIN"><rect x="1" y="1" width="94" height="42" rx="5" fill="#172234" stroke="${color}"/>${lettering.definitions()}${label}</svg>\n`;
-  }
   if (!iconHref) throw new Error(`Missing icon for ${base}`);
   const label = lettering.text(64,115,config[0],18,disabled ? '#9aa5b5' : '#f3e6cb','text-anchor="middle"',112);
   const badge = config[2] ? `<g data-phase-badge="${config[2]}"><path d="M78 6h40v2h2v15h-2v2H78v-2h-2V8h2z" fill="#171c2c" stroke="${color}" shape-rendering="crispEdges"/>${lettering.text(98,20,config[2],12,disabled ? '#9aa5b5' : '#f0deff','text-anchor="middle"',36)}</g>` : '';
@@ -261,16 +256,17 @@ export function renderSection(state, { repository = DEFAULT_REPOSITORY, branch =
   if (!/^[\w.-]+\/[\w.-]+$/.test(repository)) throw new Error('Invalid repository');
   const raw = `https://raw.githubusercontent.com/${repository}/${encodeURIComponent(branch)}/game/assets`;
   const buttonFile = action => `${action === 'restart' ? action : buttonKind(state, action)}.svg`;
-  const button = (action, alt) => `<a href="${xml(issueUrl(state, action, repository))}"><img src="${raw}/${buttonFile(action)}" width="${action === 'restart' ? '96' : '23%'}" alt="${xml(alt)}"></a>`;
+  const button = (action, alt) => `<a href="${xml(issueUrl(state, action, repository))}"><img src="${raw}/${buttonFile(action)}" width="23%" alt="${xml(alt)}"></a>`;
   const active = state.status === 'active';
   const controls = active ? ACTIONS.map(action => {
     const reason = actionUnavailable(state, action);
     return reason ? `<picture><img src="${raw}/${buttonFile(action)}" width="23%" alt="${xml(`${actionDescription(state, action)}. Unavailable: ${reason}`)}"></picture>` : button(action, actionDescription(state, action));
   }).join(' ') : button('restart', 'Play Again: start a new encounter');
   const unavailable = active ? ACTIONS.filter(a => actionUnavailable(state, a)).map(a => `${a}: ${actionUnavailable(state, a)}`).join(' ') : '';
-  const outcome = active ? '' : `<p><strong>${state.status === 'victory' ? 'Victory! The forest is safe.' : 'Defeat. Frieren will rise again.'}</strong> Choose Play Again for a fresh encounter.</p>\n`;
   const moves = state.recent.filter(event => event.encounter === state.encounter);
   const playerLink = login => `<a href="${xml(`https://github.com/${login}`)}">@${xml(login)}</a>`;
+  const encounterTop = topContributors(state, 3).map(({ login, turns, damage }, index) => `${index + 1}. ${playerLink(login)} (${turns} ${turns === 1 ? 'turn' : 'turns'}, ${damage} damage)`).join(' ');
+  const outcome = active ? '' : `<p><strong>${state.status === 'victory' ? 'Victory! The forest is safe.' : 'Defeat. Frieren will rise again.'}</strong> Choose Play Again for a fresh encounter.</p>\n${encounterTop ? `<p>Top contributors this encounter: ${encounterTop}</p>\n` : ''}`;
   const history = moves.length ? moves.map(event => {
     const label = event.action === 'restart' ? 'New encounter' : `Turn ${event.turn}`;
     const mention = `@${event.player}`;

@@ -43,7 +43,8 @@ test('ultimate badge distinguishes prepare, charged, cooldown, and low mana stat
 test('ultimate readiness appears when playback finishes; still images show the final state', () => {
   for (const state of Object.values(fixtures())) {
     const svg=renderScene(state);
-    assert.doesNotMatch(svg,/data-lettering="ENCOUNTER/);
+    // Only the ending scorecard names the encounter; the HUD never does.
+    assert.doesNotMatch(svg.replace(/<g class="ending[\s\S]*$/,''),/data-lettering="ENCOUNTER/);
     assert.match(svg,/data-hud="turn-counter"/);
     assert.equal((svg.match(/data-hud="ultimate-badge"/g)||[]).length,2);
   }

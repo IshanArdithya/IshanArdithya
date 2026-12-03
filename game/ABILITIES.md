@@ -57,4 +57,13 @@ Frieren uses the supplied 128 × 96 uniform pixel SVG. `assets/frieren-original.
 
 Aura uses the supplied 128 × 96 uniform pixel SVG. `assets/aura-original.svg` preserves it unchanged. `tools/prepare-aura.py` groups its 2,724 pixel cells into six independently animated layers, preserving all 93 colors. Paths use integer row runs and crisp edges, with no smoothing. Aura renders at two scene pixels per source pixel. Frieren and her effects render 20% smaller, at 1.6, to balance the different sprite proportions; their original SVG geometry remains unchanged. Hair, cape, and scale pans move in one-pixel steps; a separate eye overlay creates occasional blinks. The army and mana effects reflect the announced intent.
 
+**Fallen poses and endings** (researched 2026-12-03). The lying sprites are recomposed from the same cells (see [Endings](README.md#endings)). The details follow the series where they can:
+- Aura's Scales of Obedience drop beside her, tipped toward Frieren. Auserlese gives control to the soul with more mana, and Frieren's concealed mana outweighed Aura's ([episode 10 recap](https://www.sportskeeda.com/anime/how-did-frieren-get-aura-to-kill-herself), [Aura reference](https://frieren.fandom.com/wiki/Aura)).
+- Pale motes rise from her because slain demons dissolve into mana particles rather than leaving a body ([Demon reference](https://frieren.fandom.com/wiki/Demon)).
+- The defeat title **EXECUTED** comes from her epithet "the Guillotine". She beheads the people she controls. The game shows no beheading.
+- The victory title **DEMON SLAIN** nods to Frieren's demon-given epithet, "Frieren the Slayer" ([episode 8 recap](https://tvtropes.org/pmwiki/pmwiki.php/Recap/FrierenBeyondJourneysEndEpisode8FrierenTheSlayer)).
+- Blue flowers bloom beside a fallen Frieren. They nod to her favourite spell, which makes a field of flowers, and to the blue moon weed she plants for Himmel ([episode 2 reference](https://frieren.fandom.com/wiki/Episode_2)).
+
+The fall animation, titles, scorecard and flower placement are presentation choices, not scenes from the series.
+
 The standalone pixel asset is `assets/aura.svg`; the game embeds its generated layers from `aura-source.mjs`. Both characters remain self-contained in the battle SVG. Motion stops under reduced-motion preferences, and defeated Aura is still.

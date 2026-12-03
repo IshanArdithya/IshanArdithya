@@ -23,18 +23,23 @@ test('playback uses the resolved enemy action, not the next announced intent',()
   assert.equal(playback.heroDamageAt,5150);
   assert.equal(playback.duration,6100);
   assert.match(svg,/data-timeline="frieren-damage" style="animation-delay:5.15s/);
-  assert.equal(turnPlayback(take({...initialState(),bossHp:1},'attack').state).duration,TURN_TIMING.victoryFinish);
+  const knockout=turnPlayback(take({...initialState(),bossHp:1},'attack').state);
+  assert.equal(knockout.fallAt,TURN_TIMING.bossDamage);
+  assert.equal(knockout.endingAt,TURN_TIMING.victoryFinish);
+  assert.equal(knockout.duration,TURN_TIMING.victoryFinish+TURN_TIMING.endingIntro);
 });
 
 test('winning blows skip Aura response and losing blows still play the full turn',()=>{
   const win=take({...initialState(),bossHp:1,bossUltimatePrepared:true},'attack').state;
   assert.equal(turnPlayback(win).enemyActs,false);
-  assert.equal(turnPlayback(win).duration,TURN_TIMING.victoryFinish);
+  assert.equal(turnPlayback(win).duration,3200);
   assert.doesNotMatch(renderScene(win),/data-timeline="aura-action"|data-timeline="frieren-damage"/);
   const lose=take({...initialState(),heroHp:1,bossUltimatePrepared:true},'attack').state;
   assert.equal(turnPlayback(lose).enemyActs,true);
   assert.match(renderScene(lose),/data-timeline="frieren-damage"/);
-  assert.equal(turnPlayback(lose).duration,6700);
+  assert.equal(turnPlayback(lose).fallAt,5750);
+  assert.equal(turnPlayback(lose).endingAt,6700);
+  assert.equal(turnPlayback(lose).duration,8200);
 });
 
 test('guard feedback is separate from damage; zero damage does not create a popup',()=>{

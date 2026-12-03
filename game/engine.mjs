@@ -6,11 +6,28 @@ export const ACTIONS = Object.freeze(['attack', 'guard', 'focus', 'ultimate']);
 const BOSS_INTENTS = Object.freeze(['attack', 'guard', 'focus', 'prepare', 'cast']);
 export class MoveError extends Error {}
 export function initialState() {
-  return { version: 6, encounter: 1, revision: 0, status: 'active', turn: 0,
+  return { version: 7, encounter: 1, revision: 0, status: 'active', turn: 0,
     heroHp: RULES.heroHp, bossHp: RULES.bossHp, heroMana: RULES.heroMana, bossMana: RULES.bossStartMana,
     guardCooldown: 0, ultimateCooldown: 0, ultimatePrepared: false, charged: false,
     bossIntent: null, bossCharged: false, bossUltimatePrepared: false,
-    wins: 0, losses: 0, previousResult: null, recent: [], players: {} };
+    wins: 0, losses: 0, previousResult: null, recent: [], players: {}, contributors: {} };
+}
+const LOGIN = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,38})$/;
+export function tallyContributors(events, encounter) {
+  const contributors = {};
+  for (const event of events) {
+    if (event.encounter !== encounter || event.action === 'restart' || !LOGIN.test(event.player ?? '')) continue;
+    const entry = contributors[event.player] ??= { turns: 0, damage: 0 };
+    entry.turns++;
+    entry.damage += Number.isSafeInteger(event.damage) && event.damage > 0 ? event.damage : 0;
+  }
+  return contributors;
+}
+export function topContributors(state, limit = 3) {
+  return Object.entries(state.contributors)
+    .map(([login, { turns, damage }]) => ({ login, turns, damage }))
+    .sort((a, b) => b.turns - a.turns || b.damage - a.damage || a.login.localeCompare(b.login))
+    .slice(0, limit);
 }
 export function enemyIntent(state, kind = state.bossIntent) {
   if (kind === 'guard') return { kind, name: 'Guard', damage: 0, cost: RULES.bossGuardCost, message: 'Aura spends 15 mana to guard. Your damage is halved, rounded up.' };
@@ -63,7 +80,7 @@ export function validateState(state) {
   const integer = (key, min, max = Number.MAX_SAFE_INTEGER) => {
     if (!Number.isSafeInteger(state[key]) || state[key] < min || state[key] > max) throw new Error(`Invalid game state: ${key}`);
   };
-  if (state.version !== 6) throw new Error('Unsupported game state version');
+  if (state.version !== 7) throw new Error('Unsupported game state version');
   for (const key of ['revision','turn','wins','losses']) integer(key,0);
   integer('encounter',1); integer('heroHp',0,RULES.heroHp); integer('bossHp',0,RULES.bossHp);
   integer('heroMana',0,RULES.heroMana); integer('bossMana',0,RULES.bossMana);
@@ -79,9 +96,15 @@ export function validateState(state) {
     if (!/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,38})$/.test(login) || !Number.isSafeInteger(count) || count < 1)
       throw new Error('Invalid game state: players');
   }
+  if (!state.contributors || typeof state.contributors !== 'object' || Array.isArray(state.contributors)) throw new Error('Invalid game state: contributors');
+  for (const [login, entry] of Object.entries(state.contributors)) {
+    if (!LOGIN.test(login) || !entry || !Number.isSafeInteger(entry.turns) || entry.turns < 1 || !Number.isSafeInteger(entry.damage) || entry.damage < 0)
+      throw new Error('Invalid game state: contributors');
+  }
   return state;
 }
-export function migrateState(state) {
+// Pass the event log when it is available so the current encounter's contributors are complete.
+export function migrateState(state, events = state.recent) {
   if (state.version === 1) {
     if (![0,1,2].includes(state.intent)) throw new Error('Invalid legacy enemy intent');
     state = { ...state, version: 2, intent: [0,1,3][state.intent] };
@@ -98,7 +121,8 @@ export function migrateState(state) {
     state = { ...state, version: 6, bossIntent: null, bossCharged: false, bossUltimatePrepared: false };
     delete state.intent;
   }
-  if (state.version === 6 && state.turn === 0 && Array.isArray(state.recent) && state.recent.length === 0) state = { ...state, bossIntent: null };
+  if (state.version === 6) state = { ...state, version: 7, contributors: tallyContributors(Array.isArray(events) ? events : [], state.encounter) };
+  if (state.version === 7 && state.turn === 0 && Array.isArray(state.recent) && state.recent.length === 0) state = { ...state, bossIntent: null };
   return validateState(state);
 }
 export function parseCommand(title) {
@@ -113,7 +137,7 @@ export function transition(current, command, actor, randomInt) {
   if (![...ACTIONS,'restart'].includes(command.action)) throw new MoveError('Unknown action.');
   if (command.action === 'restart' && current.status === 'active') throw new MoveError('This encounter is still in progress.');
   if (command.action !== 'restart') { const reason = actionUnavailable(current,command.action); if (reason) throw new MoveError(reason); }
-  if (!Number.isSafeInteger(actor.issue) || actor.issue < 1 || !/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,38})$/.test(actor.login)) throw new Error('Invalid issue actor');
+  if (!Number.isSafeInteger(actor.issue) || actor.issue < 1 || !LOGIN.test(actor.login)) throw new Error('Invalid issue actor');
   const intent = command.action === 'restart' ? null : enemyIntent(current, chooseBossIntent(current, randomInt));
   const ultimatePhase = command.action === 'ultimate' ? (current.ultimatePrepared ? 'cast' : 'prepare') : null;
   let next = structuredClone(current);
@@ -124,7 +148,7 @@ export function transition(current, command, actor, randomInt) {
   if (ultimatePhase) event.ultimatePhase = ultimatePhase;
   if (command.action !== 'restart') event.before = { heroHp: current.heroHp, bossHp: current.bossHp, heroMana: current.heroMana, bossMana: current.bossMana };
   if (command.action === 'restart') {
-    next = { ...initialState(), encounter: current.encounter+1, wins: current.wins, losses: current.losses, previousResult: current.previousResult, players: current.players };
+    next = { ...initialState(), encounter: current.encounter+1, wins: current.wins, losses: current.losses, previousResult: current.previousResult, players: current.players, contributors: {} };
     event.encounter = next.encounter; event.turn = 0;
     event.summary = `@${actor.login} began encounter ${next.encounter}.`;
   } else {
@@ -187,6 +211,10 @@ export function transition(current, command, actor, randomInt) {
   }
   next.revision = event.revision;
   next.players = { ...next.players, [actor.login]: (next.players[actor.login] ?? 0) + 1 };
+  if (command.action !== 'restart') {
+    const mine = next.contributors[actor.login] ?? { turns: 0, damage: 0 };
+    next.contributors = { ...next.contributors, [actor.login]: { turns: mine.turns + 1, damage: mine.damage + event.damage } };
+  }
   Object.assign(event,{ status: next.status, heroHp: next.heroHp, bossHp: next.bossHp, heroMana: next.heroMana, bossMana: next.bossMana,
     guardCooldown: next.guardCooldown, ultimateCooldown: next.ultimateCooldown, ultimatePrepared: next.ultimatePrepared, charged: next.charged });
   next.recent = [event,...next.recent].slice(0,5);

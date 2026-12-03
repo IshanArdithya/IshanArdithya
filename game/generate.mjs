@@ -72,15 +72,12 @@ export async function writeButtons(root) {
   await mkdir(dir, { recursive: true });
   const written = new Set();
   for (const action of BUTTON_ASSETS) {
-    if (action === 'restart') {
-      await writeFile(resolve(dir, 'restart.svg'), renderButton('restart'));
-      continue;
-    }
     const base = action.replace(/-disabled$/, '');
     if (!written.has(base)) {
       written.add(base);
       await rasterizeButton(iconDocument(icons[base]), resolve(dir, buttonIcon(base)));
-      await rasterizeButton(iconDocument(icons[base], { muted: true }), resolve(dir, buttonIcon(`${base}-disabled`)));
+      if (BUTTON_ASSETS.includes(`${base}-disabled`))
+        await rasterizeButton(iconDocument(icons[base], { muted: true }), resolve(dir, buttonIcon(`${base}-disabled`)));
     }
     const href = `data:image/png;base64,${(await readFile(resolve(dir, buttonIcon(action)))).toString('base64')}`;
     await writeFile(resolve(dir, `${action}.svg`), renderButton(action, href));
@@ -89,7 +86,10 @@ export async function writeButtons(root) {
 
 export async function generate() {
   let state;
-  try { state = migrateState(JSON.parse(await readFile(resolve(ROOT, 'game/state.json'), 'utf8'))); }
+  let events = [];
+  try { events = (await readFile(resolve(ROOT, 'game/events.jsonl'), 'utf8')).split('\n').filter(Boolean).map(line => JSON.parse(line)); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
+  try { state = migrateState(JSON.parse(await readFile(resolve(ROOT, 'game/state.json'), 'utf8')), events); }
   catch (error) { if (error.code !== 'ENOENT') throw error; state = initialState(); }
   await writeArtifacts(ROOT, state, {
     repository: process.env.GITHUB_REPOSITORY || DEFAULT_REPOSITORY,

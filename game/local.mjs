@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 const files = new Map([
   ...['attack', 'guard', 'focus', 'ultimate', 'ultimate-cast'].flatMap(name => [name, `${name}-disabled`].map(file => [`/assets/${file}.png`, [`assets/${file}.png`, 'image/png']])),
-  ['/assets/restart.svg', ['assets/restart.svg', 'image/svg+xml']],
+  ['/assets/restart.png', ['assets/restart.png', 'image/png']],
   ['/', ['local.html', 'text/html']],
   ['/local-client.mjs', ['local-client.mjs', 'text/javascript']],
   ['/engine.mjs', ['engine.mjs', 'text/javascript']],
@@ -24,6 +24,9 @@ const files = new Map([
   ['/aura-source.mjs', ['aura-source.mjs', 'text/javascript']],
   ['/knight-source.mjs', ['knight-source.mjs', 'text/javascript']],
   ['/shield-knight-source.mjs', ['shield-knight-source.mjs', 'text/javascript']],
+  ['/fallen.mjs', ['fallen.mjs', 'text/javascript']],
+  ['/fallen-source.mjs', ['fallen-source.mjs', 'text/javascript']],
+  ['/ending.mjs', ['ending.mjs', 'text/javascript']],
 ]);
 
 export function createLocalServer() {

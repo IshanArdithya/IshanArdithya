@@ -85,13 +85,8 @@ function render({ scene = true } = {}) {
     button.disabled = Boolean(reason);
     button.title = reason || (action === 'restart' ? 'Start the next encounter' : actionDescription(state, action));
     button.setAttribute('aria-label', button.title);
-    if (action === 'restart') {
-      button.className = 'next-encounter';
-      button.textContent = 'Next encounter →';
-    } else {
-      const kind = buttonKind(state, action);
-      button.insertAdjacentHTML('beforeend', renderButton(kind, `/assets/${buttonIcon(kind)}`));
-    }
+    const kind = action === 'restart' ? 'restart' : buttonKind(state, action);
+    button.insertAdjacentHTML('beforeend', renderButton(kind, `/assets/${buttonIcon(kind)}`));
     button.addEventListener('click', () => play(action));
     element('actions').append(button);
   }

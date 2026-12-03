@@ -7,7 +7,7 @@ If you took a turn against Aura, a ⭐ on [this repo](https://github.com/IshanAr
 
 <picture><img src="https://raw.githubusercontent.com/IshanArdithya/IshanArdithya/main/game/assets/battle-e6t21.svg" width="100%" alt="Frieren 2/26 HP; Aura 0/100 HP; victory; attack normal; ultimate not prepared"></picture>
 
-<a href="https://github.com/IshanArdithya/IshanArdithya/issues/new?title=raid%7C6%7C109%7Crestart&amp;body=Submit+this+issue+to+take+one+shared+turn+in+Aura+the+Guillotine.+No+editing+needed.%0A%0AWait+for+the+result%2C+then+return+and+refresh%3A+https%3A%2F%2Fgithub.com%2FIshanArdithya%2FIshanArdithya%23aura-the-guillotine%0A%0AEveryone+controls+Frieren+together.+If+another+visitor+moves+first%2C+refresh+and+choose+again."><img src="https://raw.githubusercontent.com/IshanArdithya/IshanArdithya/main/game/assets/restart.svg" width="96" alt="Play Again: start a new encounter"></a>
+<a href="https://github.com/IshanArdithya/IshanArdithya/issues/new?title=raid%7C6%7C109%7Crestart&amp;body=Submit+this+issue+to+take+one+shared+turn+in+Aura+the+Guillotine.+No+editing+needed.%0A%0AWait+for+the+result%2C+then+return+and+refresh%3A+https%3A%2F%2Fgithub.com%2FIshanArdithya%2FIshanArdithya%23aura-the-guillotine%0A%0AEveryone+controls+Frieren+together.+If+another+visitor+moves+first%2C+refresh+and+choose+again."><img src="https://raw.githubusercontent.com/IshanArdithya/IshanArdithya/main/game/assets/restart.svg" width="23%" alt="Play Again: start a new encounter"></a>
 
 <table>
 <tr>
@@ -25,6 +25,7 @@ If you took a turn against Aura, a ⭐ on [this repo](https://github.com/IshanAr
 </tr>
 </table>
 <p><strong>Victory! The forest is safe.</strong> Choose Play Again for a fresh encounter.</p>
+<p>Top contributors this encounter: 1. <a href="https://github.com/roscoe-sincero-sys">@roscoe-sincero-sys</a> (18 turns, 80 damage) 2. <a href="https://github.com/tsuchito523">@tsuchito523</a> (1 turn, 9 damage) 3. <a href="https://github.com/ibrahim5126">@ibrahim5126</a> (1 turn, 7 damage)</p>
 <p>Previous result: encounter 6, victory, 21 turns.</p>
 </td>
 <td width="50%" valign="top">

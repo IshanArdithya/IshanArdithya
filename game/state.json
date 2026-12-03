@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "encounter": 6,
   "revision": 109,
   "status": "victory",
@@ -218,5 +218,23 @@
     "roscoe-sincero-sys": 31,
     "ibrahim5126": 1,
     "tsuchito523": 1
+  },
+  "contributors": {
+    "roscoe-sincero-sys": {
+      "turns": 18,
+      "damage": 80
+    },
+    "ibrahim5126": {
+      "turns": 1,
+      "damage": 7
+    },
+    "tsuchito523": {
+      "turns": 1,
+      "damage": 9
+    },
+    "IshanArdithya": {
+      "turns": 1,
+      "damage": 5
+    }
   }
 }

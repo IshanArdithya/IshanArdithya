@@ -16,14 +16,15 @@ source = root / 'fonts/IMFePIrm28P.ttf'
 font = TTFont(source)
 cmap = font.getBestCmap()
 glyph_set = font.getGlyphSet()
-characters = string.ascii_uppercase + string.digits + ' :/.-·'
+characters = string.ascii_uppercase + string.digits + ' :/.-·@|'
 bounds = BoundsPen(glyph_set)
 glyph_set[cmap[ord('H')]].draw(bounds)
 cap_height = bounds.bounds[3]
 glyphs = {}
 for char in characters:
     name = cmap[ord(char)]
-    pen = SVGPathPen(glyph_set, ntos=lambda n: f'{n:.2f}'.rstrip('0').rstrip('.') if '.' in f'{n:.2f}' else str(n))
+    # Whole font units: at the largest scene size one unit is about 0.02 px, so rounding is invisible.
+    pen = SVGPathPen(glyph_set, ntos=lambda n: str(round(n)))
     if char.isdigit():
         box = BoundsPen(glyph_set)
         glyph_set[name].draw(box)

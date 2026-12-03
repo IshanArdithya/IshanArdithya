@@ -116,7 +116,7 @@ test('preparing an ultimate deals nothing and the next turn always casts it', ()
 test('legacy state migration preserves progress and maps the old heavy attack to assault', () => {
   const old = { ...initialState(), version: 1, intent: 2, revision: 7, heroHp: 9, bossHp: 21, wins: 2 };
   const next = migrateState(old);
-  assert.equal(next.version, 6);
+  assert.equal(next.version, 7);
   assert.equal(next.bossIntent, null);
   assert.equal(next.bossUltimatePrepared, false);
   assert.equal(next.revision, 8);
@@ -169,7 +169,7 @@ test('defeat, restart, previous result, and encounter/revision continuity', () =
 });
 
 test('corrupt state fails closed and recent turns remain bounded', () => {
-  for (const patch of [{ version: 7 }, { heroHp: -1 }, { bossIntent: 'sleep' }, { status: 'victory' }, { charged: 1 }, { players: [] }, { players: { visitor: 0 } }, { bossCharged: 'yes' }])
+  for (const patch of [{ version: 8 }, { contributors: [] }, { contributors: { visitor: { turns: 0, damage: 0 } } }, { contributors: { 'bad login': { turns: 1, damage: 0 } } }, { heroHp: -1 }, { bossIntent: 'sleep' }, { status: 'victory' }, { charged: 1 }, { players: [] }, { players: { visitor: 0 } }, { bossCharged: 'yes' }])
     assert.throws(() => validateState({ ...initialState(), ...patch }));
   let state = initialState();
   for (let i = 0; i < 10; i++) {
@@ -341,7 +341,7 @@ test('version 3 migration preserves battle and receipts, clears ultimate prepara
     recent:[{issue:17,revision:12,action:'ultimate',summary:'previous result'}]};
   delete old.ultimatePrepared;
   const snapshot=structuredClone(old), current=migrateState(old);
-  assert.equal(current.version,6); assert.equal(current.revision,13);
+  assert.equal(current.version,7); assert.equal(current.revision,13);
   assert.equal(current.charged,true); assert.equal(current.ultimatePrepared,false);
   assert.equal(current.ultimateCooldown,4); assert.equal(current.wins,3);
   assert.deepEqual(current.recent,old.recent); assert.deepEqual(old,snapshot);

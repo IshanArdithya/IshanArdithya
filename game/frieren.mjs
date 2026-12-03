@@ -1,4 +1,5 @@
 import { FRIEREN_LAYERS, FRIEREN_SEAMS } from './frieren-source.mjs';
+import { frierenFallen } from './fallen.mjs';
 
 function closedEyes(half = false) {
   return half
@@ -41,16 +42,19 @@ export function frierenEffects(pose) {
   return `<g transform="${pose === 'attacking' || pose === 'ultimate' ? 'translate(98 109)' : 'translate(112 138)'}">${magic(pose)}</g>`;
 }
 
-export function frierenArt(pose, { effects = true } = {}) {
+export function frierenArt(pose, { effects = true, fallAt = null } = {}) {
   const fallen = pose === 'defeated';
-  const eyes = fallen
-    ? `<g class="fallen-eyes" data-eyes="closed">${closedEyes()}</g>`
-    : `<g class="blink-half" data-eyes="half">${closedEyes(true)}</g><g class="blink" data-eyes="closed">${closedEyes()}</g>`;
+  // Eyes stay open (and blink) until the killing hit lands; then they close for the fall.
+  const eyes = `<g class="blink-half" data-eyes="half">${closedEyes(true)}</g><g class="blink" data-eyes="closed">${closedEyes()}</g>`
+    + (fallen ? `<g class="fall-eyes" data-eyes="closed-on-hit">${closedEyes()}</g>` : '');
   const part = (name, motion = '') => `<g data-frieren-layer="${name}" class="${fallen ? '' : motion}">${FRIEREN_LAYERS[name]}</g>`;
+  if (fallen) return `<g data-character="frieren" data-pose="${pose}" shape-rendering="crispEdges">
+    <g transform="translate(54 86) scale(2)">${frierenFallen(`<g data-frieren-joints="true">${FRIEREN_SEAMS}</g>${part('hairLeft')}${part('hairRight')}${part('body')}${eyes}`, fallAt)}</g>
+  </g>`;
   return `<g data-character="frieren" data-pose="${pose}" shape-rendering="crispEdges">
-${fallen || !effects ? '' : frierenEffects(pose)}
-    <g transform="translate(54 86) scale(2)" class="${fallen ? 'frieren-fallen-body' : ''}">
-      <g class="${fallen ? 'frieren-fallen' : 'frieren-idle'}">
+${!effects ? '' : frierenEffects(pose)}
+    <g transform="translate(54 86) scale(2)">
+      <g class="frieren-idle">
         <g data-frieren-joints="true">${FRIEREN_SEAMS}</g>
         ${part('hairLeft', 'hair-left')}${part('hairRight', 'hair-right')}${part('body')}
         ${eyes}

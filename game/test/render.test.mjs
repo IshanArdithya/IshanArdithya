@@ -49,7 +49,8 @@ test('fixtures contain self-contained accessible SVG with reduced-motion and sti
       assert.ok(href.startsWith('#'));
     for (const [, target] of svg.matchAll(/url\(([^)]+)\)/g)) assert.ok(target.startsWith('#'));
     assert.equal(svg, renderScene(state));
-    assert.ok(svg.length < 850_000, `${name} should contain compact art, HUD portraits and reusable lettering paths`);
+    // Endings carry both poses of the loser (standing for the fall, lying after it) plus the scorecard.
+    assert.ok(svg.length < 900_000, `${name} should contain compact art, HUD portraits and reusable lettering paths`);
   }
 });
 
@@ -82,7 +83,11 @@ test('square ability cards keep icon art in a PNG and labels as lettering', () =
   }
   assert.match(renderButton('ultimate'), /ZOLTRAAK \(PREP\)/);
   assert.match(renderButton('ultimate-cast'), /ZOLTRAAK \(CAST\)/);
-  assert.match(renderButton('restart'), /width="96" height="44"/);
+  const again = renderButton('restart');
+  assert.match(again, /width="128" height="128"/, 'Play Again is a full card like the abilities');
+  assert.match(again, /data-action-card="restart"/);
+  assert.match(again, /href="restart\.png"/);
+  assert.match(again, /data-lettering="PLAY AGAIN"/);
   const section = renderSection(initialState());
   assert.equal([...section.matchAll(/width="23%"/g)].length, 4);
   assert.doesNotMatch(section, /<br>/);
