@@ -168,7 +168,7 @@ Moves are committed atomically with the scene, README, and event log before feed
 4. Wait for **Aura the Guillotine checks** to pass, then choose Focus from the profile README and submit the prefilled issue.
 5. Verify that **Aura the Guillotine** commits revision 1, posts a result, closes the issue, and updates the profile after refresh.
 
-The check workflow has read-only permissions. No personal token or secret setup is needed under the supported repository policy. Existing profile content and the snake workflow are not modified by the game.
+The check workflow has read-only permissions. No personal token or secret setup is needed under the supported repository policy. Other profile content is not modified by the game.
 
 ## Live acceptance checklist
 
