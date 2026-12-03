@@ -59,6 +59,9 @@ test('a finishing blow knocks the loser down, then shows the ending card', () =>
   assert.match(svg, /data-effect="scales-tipped-to-frieren"/);
   assert.match(svg, /data-effect="demon-dissolve"/);
   assert.match(svg, new RegExp(`--ending-at:${playback.endingAt / 1000}s`));
+  // Chrome turns a delay like 1.7s into 1699.999…ms, so a 1ms switch can finish at progress 0.9999…;
+  // steps(1,end) would round that back to the hidden start value. Switches must jump at the start.
+  assert.doesNotMatch(svg, /1ms steps\(1,end\)/);
   assert.match(svg, /data-battle-result="victory"/);
   assert.match(svg, /data-ending-title="DEMON SLAIN"/);
   assert.match(svg, /data-lettering="FRIEREN HOLDS THE WALLS"/);
@@ -83,7 +86,7 @@ test('defeat lays Frieren down and plays the executed card', () => {
   assert.match(standing, /class="blink" data-eyes="closed"/);
   assert.match(standing, /class="fall-eyes" data-eyes="closed-on-hit"/);
   assert.doesNotMatch(standing, /<g data-eyes="closed">/);
-  assert.match(svg, /\.falling \.fall-eyes \{ animation: fall-eyes 1ms steps\(1,end\) var\(--fall-at\)/);
+  assert.match(svg, /\.falling \.fall-eyes \{ animation: fall-eyes 1ms steps\(1,start\) var\(--fall-at\)/);
   assert.match(svg, /data-ending-title="EXECUTED"/);
   assert.match(svg, /data-lettering="LAST STAND"/);
   assert.match(svg, /mix-blend-mode:saturation/);

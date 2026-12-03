@@ -43,9 +43,9 @@
     .raid-window,.raid-popup,.raid-before { opacity: 0; pointer-events: none; }
     .raid-window { animation: raid-window 700ms linear 1 forwards; }
     .raid-popup { animation: raid-popup 850ms ease-out 1 forwards; }
-    .raid-before { animation: raid-hide 1ms steps(1,end) 1 both; }
-    .raid-after { animation: raid-show 1ms steps(1,end) 1 both; }
-    .raid-settled { animation: raid-show 1ms steps(1,end) var(--turn-duration) 1 both; }
+    .raid-before { animation: raid-hide 1ms steps(1,start) 1 both; }
+    .raid-after { animation: raid-show 1ms steps(1,start) 1 both; }
+    .raid-settled { animation: raid-show 1ms steps(1,start) var(--turn-duration) 1 both; }
     .raid-army-arrive { opacity: 0; animation: raid-show 180ms linear var(--march-delay) 1 forwards; }
     .raid-army-march { animation: raid-army-march 1400ms steps(3,end) var(--march-delay) 1 both; }
     .raid-army-front-leg { animation: raid-army-front-leg 1400ms steps(2,end) var(--march-delay) 1 both; }
@@ -121,7 +121,7 @@
     }
     .fall-standing { opacity: 0; }
     .fall-dust,.scales-level,.scales-tilting,.fall-eyes { opacity: 0; }
-    .falling .fall-eyes { animation: fall-eyes 1ms steps(1,end) var(--fall-at) 1 both; }
+    .falling .fall-eyes { animation: fall-eyes 1ms steps(1,start) var(--fall-at) 1 both; }
     .falling .fall-standing { animation: fall-standing 950ms linear var(--fall-at) 1 both; }
     .falling .fall-lying { animation: fall-lying 950ms linear var(--fall-at) 1 both; }
     .falling .fall-recoil-left { animation: fall-recoil-left 950ms linear var(--fall-at) 1 both; }
@@ -156,7 +156,7 @@
       .fall-standing,.fall-dust,.scales-level,.scales-tilting,.demon-mote { opacity: 0 !important; }
       .fall-lying,.scales-tipped,.fall-bloom { opacity: 1 !important; }
     }
-    .ending-live .ending-stage { animation: ending-stage 1ms steps(1,end) var(--ending-at) 1 both; }
+    .ending-live .ending-stage { animation: ending-stage 1ms steps(1,start) var(--ending-at) 1 both; }
     .ending-live .ending-wash { animation: ending-wash 900ms ease-out var(--ending-at) 1 both; }
     .ending-live .ending-ribbon { animation: ending-ribbon 380ms cubic-bezier(.2,.8,.2,1) var(--ending-at) 1 both; }
     .ending-live .ending-title { animation: ending-title 520ms cubic-bezier(.16,.9,.3,1.25) calc(var(--ending-at) + 120ms) 1 both; }

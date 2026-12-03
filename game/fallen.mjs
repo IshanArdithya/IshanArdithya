@@ -24,7 +24,7 @@ export function fallKeyframes(name) {
 export const FALL_STYLE = `
     .fall-standing { opacity: 0; }
     .fall-dust,.scales-level,.scales-tilting,.fall-eyes { opacity: 0; }
-    .falling .fall-eyes { animation: fall-eyes 1ms steps(1,end) var(--fall-at) 1 both; }
+    .falling .fall-eyes { animation: fall-eyes 1ms steps(1,start) var(--fall-at) 1 both; }
     .falling .fall-standing { animation: fall-standing ${T.fall}ms linear var(--fall-at) 1 both; }
     .falling .fall-lying { animation: fall-lying ${T.fall}ms linear var(--fall-at) 1 both; }
     .falling .fall-recoil-left { animation: fall-recoil-left ${T.fall}ms linear var(--fall-at) 1 both; }

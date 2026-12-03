@@ -101,9 +101,9 @@ export function renderScene(state, { animate = true } = {}) {
     .raid-window,.raid-popup,.raid-before { opacity: 0; pointer-events: none; }
     .raid-window { animation: raid-window 700ms linear 1 forwards; }
     .raid-popup { animation: raid-popup 850ms ease-out 1 forwards; }
-    .raid-before { animation: raid-hide 1ms steps(1,end) 1 both; }
-    .raid-after { animation: raid-show 1ms steps(1,end) 1 both; }
-    .raid-settled { animation: raid-show 1ms steps(1,end) var(--turn-duration) 1 both; }
+    .raid-before { animation: raid-hide 1ms steps(1,start) 1 both; }
+    .raid-after { animation: raid-show 1ms steps(1,start) 1 both; }
+    .raid-settled { animation: raid-show 1ms steps(1,start) var(--turn-duration) 1 both; }
     .raid-army-arrive { opacity: 0; animation: raid-show 180ms linear var(--march-delay) 1 forwards; }
     .raid-army-march { animation: raid-army-march 1400ms steps(3,end) var(--march-delay) 1 both; }
     .raid-army-front-leg { animation: raid-army-front-leg 1400ms steps(2,end) var(--march-delay) 1 both; }

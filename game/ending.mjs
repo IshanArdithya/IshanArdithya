@@ -7,7 +7,7 @@ const gold = '#c8a76a';
 const ivory = '#fff0cb';
 
 export const ENDING_STYLE = `
-    .ending-live .ending-stage { animation: ending-stage 1ms steps(1,end) var(--ending-at) 1 both; }
+    .ending-live .ending-stage { animation: ending-stage 1ms steps(1,start) var(--ending-at) 1 both; }
     .ending-live .ending-wash { animation: ending-wash 900ms ease-out var(--ending-at) 1 both; }
     .ending-live .ending-ribbon { animation: ending-ribbon 380ms cubic-bezier(.2,.8,.2,1) var(--ending-at) 1 both; }
     .ending-live .ending-title { animation: ending-title 520ms cubic-bezier(.16,.9,.3,1.25) calc(var(--ending-at) + 120ms) 1 both; }
