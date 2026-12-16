@@ -1,18 +1,18 @@
 {
   "version": 7,
   "encounter": 7,
-  "revision": 110,
+  "revision": 111,
   "status": "active",
-  "turn": 0,
-  "heroHp": 26,
-  "bossHp": 100,
-  "heroMana": 240,
+  "turn": 1,
+  "heroHp": 22,
+  "bossHp": 95,
+  "heroMana": 230,
   "bossMana": 40,
   "guardCooldown": 0,
   "ultimateCooldown": 0,
   "ultimatePrepared": false,
   "charged": false,
-  "bossIntent": null,
+  "bossIntent": "attack",
   "bossCharged": false,
   "bossUltimatePrepared": false,
   "wins": 4,
@@ -23,6 +23,42 @@
     "turns": 21
   },
   "recent": [
+    {
+      "issue": 113,
+      "player": "Mahi902",
+      "encounter": 7,
+      "revision": 111,
+      "action": "attack",
+      "turn": 1,
+      "baseDamage": 5,
+      "critical": false,
+      "rolledDamage": 5,
+      "damage": 5,
+      "incoming": 4,
+      "blocked": 0,
+      "enemyBlocked": 0,
+      "manaSpent": 10,
+      "manaRestored": 0,
+      "enemyManaSpent": 0,
+      "enemyManaRestored": 0,
+      "enemyAction": "attack",
+      "before": {
+        "heroHp": 26,
+        "bossHp": 100,
+        "heroMana": 240,
+        "bossMana": 40
+      },
+      "summary": "@Mahi902 dealt 5 damage and took 4. Spent 10 mana.",
+      "status": "active",
+      "heroHp": 22,
+      "bossHp": 95,
+      "heroMana": 230,
+      "bossMana": 40,
+      "guardCooldown": 0,
+      "ultimateCooldown": 0,
+      "ultimatePrepared": false,
+      "charged": false
+    },
     {
       "issue": 112,
       "player": "IshanArdithya",
@@ -67,7 +103,13 @@
     "juzzuo": 17,
     "roscoe-sincero-sys": 31,
     "ibrahim5126": 1,
-    "tsuchito523": 1
+    "tsuchito523": 1,
+    "Mahi902": 1
   },
-  "contributors": {}
+  "contributors": {
+    "Mahi902": {
+      "turns": 1,
+      "damage": 5
+    }
+  }
 }
